@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Rtro Arcade Hub</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+<!-------Text menu layout-------->
+        <div class="arcade-cabinet">
+            <header class="arcade-header">
+                <p class="author-tag">BY MOONY</p>
+                <div class="subtitle">(@Moony.notes | M Holguin)</div>
+                <h1 class="glitch-title">GAME ON</h1>
+                <div class="sparkles">✦ ✦ ✦</div>
+            </header>
+
+            <main class="arcade-screen">
+                <div class="screen-grid-overlay"></div>
+
+                <div class="screen-content">
+                    <div class="status-bar">
+                        <div class="hi-score-container">
+                            <p class="label">HI-SCORE</p>
+                            <p id="menu-hi-score" class="score-val">000000</p>
+                        </div>
+
+                        <div class="hearts-life">
+                            <span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span>
+                        </div>
+                    </div>
+
+                    <h2 class="prompt-text">SELECT GAME</h2>
+
+                    <nav class="game-menu">
+                        <a href="games/snake.html" class="menu-item active">
+                            <span class="pinter">▶</span> RETRO SNAKE
+                        </a>
+                    </nav>
+                </div>
+            </main>
+
+            <footer class="arcade-footer">
+                <p class="system-status">ARE YOU READY?</p>
+            </footer>
+        </div>
+
+        <!-----------JAVASCRIPT CODE---------->
+        <script>
+            //Load High Score from LocalStorage when the page mounts
+            window.addEventListener('DOMContentLoaded', () => {
+                const savedScore = localStorage.getItem('arcade_snake_highscore') || 0;
+                //Format score with leading zerios (e.g., 000120)
+                const formattedScore = String(savedScore).padStart(6, '0');
+                document.getElementById('menu-hi-score').innerText = formattedScore;
+            });
+
+            //Simple keyboard navigation logic for new menu items 
+            const menuItems = document.querySelectorAll('.menu-item');
+            let currentIndex = 0;
+
+            window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 's') {
+        menuItems[currentIndex].classList.remove('active');
+        currentIndex = (currentIndex + 1) % menuItems.length;
+        menuItems[currentIndex].classList.add('active');
+      } else if (e.key === 'ArrowUp' || e.key === 'w') {
+        menuItems[currentIndex].classList.remove('active');
+        currentIndex = (currentIndex - 1 + menuItems.length) % menuItems.lengt;
+      } else if (e.key === 'Enter') {
+        menuItems[currentIndex].click ();
+      }
+                
+     });
+
+    </script>
+    </body>
+</html>
