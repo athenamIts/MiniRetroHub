@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<meta charset="en">
+     <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Arcade Snake - Play</title>
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+     <style>
+        /* Reset & theme system variables*/
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0d021a;
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff00ff;
+            --neon-amber: #ffb703;
+            --text-white: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            /*Matching Code-generated grid background for cohesion*/
+            background-image:
+            linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
+            background-size: 30px 30px;
+
+            color: var(--text-white);
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100hv;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /*Outer wrapper matching dashboard frame scale*/
+        .game-cabinet {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            gap: 15px;
+        }
+
+        .game-header {
+            text-align: center;
+        }
+
+        .game-title {
+            font-size: 24px;
+            letter-spacing: 1px;
+            text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
+            margin-bottom: 5px;
+        }
+
+        /*Game UI CRT monitor display box*/
+        .arcade-monitor {
+            position: relative;
+            width: 100%;
+            background-color: #180b2b;
+            border: 6px solid #492576;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(157,0, 255, 0.5);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Subtitle score tracking row*/
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 11px;
+        }
+
+        .score-box .val {
+            color: var(--neon-amber);
+            text-shadow: 0 0 5px var(--neon-amber);
+            margin-top: 5px;
+        }
+
+        .hi-box .val {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan);
+            margin-top: 5px;
+        }
+
+        /*HTML5 Game canvas frame*/
+        canvas {
+            background: #0f051d;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+        }
+
+        /*Action message overlays*/
+        .game-message {
+            font-size: 11px;
+            color: var(--neon-magenta);
+            text-shadow: 0 0 5px var(--neon-magenta);
+            text-align: 14px;
+        }
+
+        /*Back button navigation style*/
+        .back-btn {
+            font-size: 12px;
+            color: #7b52ab;
+            text-decoration: none;
+            margin-top: 5px;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+     </style>
+     </head>
+
+     <body>
+
+        <div class="game-cabinet">
+            <header class="game-header">
+                <h1 class="game-title">ARCADE SNAKE</h1>
+            </header>
+
+            <div class="arcade-monitor">
+                <div class="scoreboard">
+                    <div class="score-box">
+                        <div id="current-score" class="val">000000</div>
+                    </div>
+                    <div class="hi-box">
+                        <div>HI-SCORE</div>
+                        <div id="game-hi-score" class="val">000000</div>
+                    </div>
+                </div>
+                <canvas id="stage" width="400" height="400"></canvas>
+
+                <div id="status-msg" class="game-message">PRESS ANY ARROW TO START</div>
+            </div>
+
+            <footer>
+                <a href="../index.html" class="back-btn">◀ BACK TO MAIN HUB</a>
+            </footer>
+        </div>
+
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+
+// Grid dimensions setup
+const gridSize = 20;
+const tileCount = canvas.width / gridSize; // 20x20 Grid units
+
+// Game Elements state variables
+let snake = [{ x: 10, y: 10}];
+let food = { x: 15, y: 7 };
+let dx = 0;
+let dy = 0;
+let score = 0;
+let highScore = localStorage.getItem('arcade_snake_highscore') || 0;
+let gameInterval = null;
+let gameStarted = false;
+
+// Display initial formatted high score
+document.getElementById('game-hi-score').innerText = String(highScore).pasStart(6, '0');
+
+//Main running game loop function
+function mainLoop() {
+    updatePosition();
+    if (checkGameOver()) {
+        handleGameOver ();
+        return;
+    }
+    clearCanvas();
+    drawFood();
+    drawSnake();
+}
+
+//Logic updates for posiiton mechanics
+function updatePositions() {
+    //Calculate new heading item coordinate
+    const head = { x: snake[0].x + dx, y: snake[0].y + dy};
+    snake.unshift(head);
+}
+
+</script>
+
+     </body>
+</html>
