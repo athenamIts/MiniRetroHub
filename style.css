@@ -29,7 +29,7 @@ body {
     background-image:
     linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
     linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
-    background-size: 20px 3px;
+    background-size: 30px 30px;
 
  color: var(--text-white);
  font-family: 'Press Start 2P', monospace;
@@ -67,10 +67,10 @@ body {
 }
 
 .subtitle-tag {
-    font-size: 10px;
+    font-size: 8px;
     color:var(--text-white);
     letter-spacing: 2px;
-    margin-bottom: 8px;
+    margin-bottom: 15px;
     text-shadow: 0 0 5px var(--text-white)
 }
 
@@ -120,6 +120,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    width: 100%; /*tells bar to fill width of screen*/
 }
 
 .label {
@@ -129,7 +130,8 @@ body {
 }
 
 .score-val {
-    font-size: 14px;
+    font-size: 18px;
+    margin-bottom: 12;
     color: var(--neon-amber);
     text-shadow: 0 0 6px var(--neon-amber);
 }
@@ -149,6 +151,7 @@ body {
     text-align: center;
     opacity: 0.7;
     letter-spacing: 1px;
+    margin-top: 10px;
 }
 
 /*Navigation list options styling*/
@@ -188,7 +191,7 @@ body {
 }
 
 /*Cabinet footer messaging*/
-.arcade.footer {
+.arcade-footer {
     margin-top: 5px;
     text-align: center;
 }
