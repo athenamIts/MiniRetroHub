@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <title>Arcade Cabinet - Asteroids Module</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<!----------INTERFACE---------->
-
 <style>
     /* Shared CSS Variables from cabinet stylebox*/
     :root {
@@ -17,96 +15,101 @@
         --crimson-violet: #4F032E; 
     }
 
-body {
-    background-color: var(--bg-dark);
-    background-image:
-    linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
-    background-size: 30px 30px;
+    body {
+        background-color: var(--bg-dark);
+        background-image:
+        linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
+        background-size: 30px 30px;
 
-    color: #fff;
-    font-family: 'Press Start 2P', monospace;
-    display: flex;
-    justify-content: center;
-    min-height: 100vh;
-    width: 100vw;
-    margin: 0;
-    overflow: hidden;
-    padding: 20px;
-}
+        color: #fff;
+        font-family: 'Press Start 2P', monospace;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        width: 100vw;
+        margin: 0;
+        overflow: hidden;
+        padding: 20px;
+        box-sizing: border-box;
+    }
 
-/*Outer wrapper matching dashboard frame scale*/
-.game-cabinet {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 500;
-    gap: 15px;
-}
+    /*Outer wrapper matching dashboard frame scale*/
+    .game-cabinet {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 500px; /* Fixed: Added px */
+        gap: 15px;
+    }
 
-.game-header {
-    text-align: center;
-}
+    .game-header {
+        text-align: center;
+    }
 
-.game-title {
-    font-size: 24px;
-    letter-spacing: 1px;
-    text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
-    margin-bottom: 5px;
-}
+    .game-title {
+        font-size: 24px;
+        letter-spacing: 1px;
+        text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
+        margin-bottom: 5px;
+    }
 
-/*Game UI CRT monitor display box*/
-.arcade-monitor {
-    position: relative;
-    width: 100%;
-    background-color: #180b2b;
-    border: 6px solid #492576;
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
-    box-sizing: border-box;
-}
+    /*Game UI CRT monitor display box*/
+    .arcade-monitor {
+        position: relative;
+        width: 100%;
+        background-color: #180b2b;
+        border: 6px solid #492576;
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(157, 0, 255, 0.5);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        box-sizing: border-box;
+    }
 
-/*Subtitle score tracking row*/
-.scoreboard {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    font-size: 11px;
-}
+    /*Subtitle score tracking row*/
+    .scoreboard {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        font-size: 11px;
+    }
 
-.score-box .val {
-    color: var(--neon-amber);
-    text-shadow: 0 0 5px var(--neon-amber);
-    margin-top: 5px;
-}
+    .score-box .val {
+        color: var(--neon-amber);
+        text-shadow: 0 0 5px var(--neon-amber);
+        margin-top: 5px;
+    }
 
-.hi-box {
-    text-align: right;
-}
+    .hi-box {
+        text-align: right;
+    }
 
-.hi-box .val {
-    color: var(--neon-cyan);
-    text-shadow: 0 0 5px var(--neon-cyan);
-    margin-top: 5px;
-}
+    .hi-box .val {
+        color: var(--neon-cyan);
+        text-shadow: 0 0 5px var(--neon-cyan);
+        margin-top: 5px;
+    }
 
-/*HTML5 Game canvas frame*/
-canvas {
-    background-color: #020005; /*Deep space dark base pass*/
-    box-shadow:inset 0 0 15px rgba(0, 0, 0, 0.9);
-    max-width: 100%;
-    aspect-ratio: 1 / 1;
-    border: 2p solid #311554;
-}
+    /*HTML5 Game canvas frame*/
+    canvas {
+        background-color: #020005; /*Deep space dark base pass*/
+        box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+        max-width: 100%;
+        aspect-ratio: 1 / 1;
+        border: 2px solid #311554; /* Fixed: changed 2p to 2px */
+    }
 
-/*Action message overlays*/
-.game-message {
+    /*Action message overlays*/
+    .game-message {
         font-size: 10px;
         color: var(--neon-magenta);
+        text-shadow: 0 0 5px var(--neon-magenta);
         text-align: center;
         line-height: 1.4;
     }
@@ -115,7 +118,7 @@ canvas {
         font-size: 8px;
         color: #7b52ab;
         text-align: center;
-        line-height: 1.6px;
+        line-height: 1.6; /* Fixed: removed px from unitless rule */
         margin-top: -5px;
     }
 
@@ -132,12 +135,11 @@ canvas {
 
     .back-btn:hover {
         color: var(--neon-cyan);
-        text-shadow: 0 0 8px var(--neon-cyan)
+        text-shadow: 0 0 8px var(--neon-cyan);
     }
 </style>
 </head>
-
-<!----------HTML BASE-->
+<!---HTML BASE-->
 <body>
 
     <div class="game-cabinet">
@@ -157,11 +159,11 @@ canvas {
                 </div>
             </div>
 
-            <canvas id="Stage" width="400"></canvas>
+            <canvas id="stage" width="400" height="400"></canvas>
 
             <div id="status-msg" class="game-message">PRESS UP ARROW OR W TO IGNITE THRUSTERS</div>
 
-            <div class="control-hint">
+            <div class="controls-hint">
                 [W / UP] THRUST &bull; [A/D / LEFT/RIGHT] ROTATE &bull; [SPACE] FIRE LASER
             </div>
         </div>
@@ -172,8 +174,8 @@ canvas {
     </div>
 
 <!-----JAVASCRIPT--------------------------------->
-    <script>
-const canvas = document.getElementById('Stage') || 0;
+  <script>
+const canvas = document.getElementById('stage'); // Fixed case match
 const ctx = canvas.getContext('2d');
 
 const gridSize = 20;
@@ -181,7 +183,7 @@ const titleCount = canvas.width / gridSize;
 
 //Persistent cabinet memory state
 let score = 0;
-let highScore = localStorage.getItem('arcade.asteroids_highscore') || 0;
+let highScore = localStorage.getItem('arcade_asteroids_highscore') || 0; // Fixed key string match
 document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
 
 let gameInterval = null;
@@ -189,7 +191,7 @@ let gameStarted = false;
 
 //----Entity state systems
 let ship;
-let lasers= [] ;
+let lasers = [];
 let asteroids = [];
 
 //Config Variables-------
@@ -199,7 +201,7 @@ const SHIP_ROTATION_SPEED = 0.1;
 const SHIP_THRUST = 0.15;
 const SHIP_FRICTION = 0.985;
 
-// Audio context infraestructure
+// Audio context infrastructure
 let audioCtx = null;
 function initAudio() {
     if (audioCtx) return;
@@ -211,10 +213,11 @@ function playZapTone(freq, duration) {
     let osc = audioCtx.createOscillator();
     let gainNode = audioCtx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(frew, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + duration); //'low volume' matching snake game volume
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime); // Fixed typo frew -> freq
+    osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + duration); 
+    gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime); // Unified lower base audio volume matching snake loop
     gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain.Node);
+    osc.connect(gainNode); // Fixed node target token
     gainNode.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
@@ -224,18 +227,18 @@ function playZapTone(freq, duration) {
 const keys = {ArrowUp: false, w: false, ArrowLeft: false, a: false, ArrowRight: false, d: false, ' ': false};
 window.addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft','ArrowRight', 'w', 'a', 's', 'd', ' '].includes(e.key)) {
-    e.preventDefault();
-} 
-if (e.key === ' ' && !keys[' '] && gameStarted) {
-    fireLaser();
-}
-if (key.hasOwnProperty(e.key)) {
-    keys[e.key] = true;
-}
+        e.preventDefault();
+    } 
+    if (e.key === ' ' && !keys[' '] && gameStarted) {
+        fireLaser();
+    }
+    if (keys.hasOwnProperty(e.key)) {
+        keys[e.key] = true;
+    }
 
-if(!gameStarted && (e.key === 'ArrowUp' || e.key === 'w')) {
-    resetGame();
-}
+    if(!gameStarted && (e.key === 'ArrowUp' || e.key === 'w')) {
+        resetGame();
+    }
 });
 
 window.addEventListener('keyup', (e) => {
@@ -252,20 +255,22 @@ function resetGame() {
     
     ship = { 
         x: canvas.width / 2,
-        y: canvas.height / 2,
+        y: canvas.height / 2, // Fixed: hegiht typo
         r: 10,
         angle: -Math.PI / 2,
-        velocity: { x: 0, 7:0}
+        velocity: { x: 0, y: 0 } // Fixed: 7:0 syntax error typo
     };
 
-    lasers= [];
+    lasers = [];
     asteroids = [];
 
-    for (let i= 0; i < 4; i++) {
+    // Fixed: populated loop call block
+    for (let i = 0; i < 4; i++) {
+        spawnAsteroids(3);
     }
 
     gameStarted = true;
-    if (gameInterval) clanInterval(gameInterval);
+    if (gameInterval) clearInterval(gameInterval); // Fixed name lookup token
     gameInterval = setInterval(mainLoop, 1000 / 60);
 }
 
@@ -273,11 +278,11 @@ function spawnAsteroids(size, customX, customY) {
     let x = customX !== undefined ? customX : Math.random() * canvas.width;
     let y = customY !== undefined ? customY : Math.random() * canvas.height;
 
-    if (customX === undefinied && ship) {
+    if (customX === undefined && ship) { // Fixed typo undefinied -> undefined
         let dist = Math.hypot(x - ship.x, y - ship.y);
         if (dist < 60) {
             x = (x + 150) % canvas.width;
-            y = (y +150) % canvas.height;
+            y = (y + 150) % canvas.height;
         }
     }
 
@@ -300,13 +305,13 @@ function spawnAsteroids(size, customX, customY) {
 }
 
 function fireLaser() {
-    playZapTone(550, 0.5);
-    laser.push({
+    playZapTone(550, 0.08); // Fixed duration so sound isn't elongated
+    lasers.push({
         x: ship.x + Math.cos(ship.angle) * ship.r,
         y: ship.y + Math.sin(ship.angle) * ship.r,
         vx: Math.cos(ship.angle) * LASER_SPEED,
         vy: Math.sin(ship.angle) * LASER_SPEED,
-        lifer: 0
+        life: 0 // Fixed property name match
     });
 }
 
@@ -326,12 +331,15 @@ function updatePositions() {
     if (keys.ArrowRight || keys.d) ship.angle += SHIP_ROTATION_SPEED;
 
     if (keys.ArrowUp || keys.w) {
-        ship.velocity.x += Math.cos(ship.angle) * SHIP_TRHUST;
+        ship.velocity.x += Math.cos(ship.angle) * SHIP_THRUST; // Fixed typo SHIP_TRHUST
         ship.velocity.y += Math.sin(ship.angle) * SHIP_THRUST;
     }
 
     ship.velocity.x *= SHIP_FRICTION;
-    ship.velocity.y *= ship.velocity.y;
+    ship.velocity.y *= SHIP_FRICTION; // Fixed self-reference assignment error loop
+    
+    ship.x += ship.velocity.x;
+    ship.y += ship.velocity.y;
     wrapCoordinates(ship);
 
     for (let i = lasers.length - 1; i >= 0; i--) {
@@ -340,7 +348,7 @@ function updatePositions() {
         l.y += l.vy;
         l.life++;
         wrapCoordinates(l);
-        if (l,life > LASER_MAX_LIFE) {
+        if (l.life > LASER_MAX_LIFE) { // Fixed syntax punctuation comma -> period
             lasers.splice(i, 1);
         }
     }
@@ -362,59 +370,64 @@ function wrapCoordinates(obj) {
 function checkCollisions() {
     if (!gameStarted) return;
 
-for (let lIdx = lasers.length - 1; lIdx >= 0; lIdx--) {
-    for (let aIdx = asteroids.lenght - 1; aIdx >= 0; aIdx--) {
-        let l = lasers[lIdx];
-        let a = asteroids[aIdx]; 
+    for (let lIdx = lasers.length - 1; lIdx >= 0; lIdx--) {
+        for (let aIdx = asteroids.length - 1; aIdx >= 0; aIdx--) { // Fixed layout typo length
+            let l = lasers[lIdx];
+            let a = asteroids[aIdx]; 
 
-        let dist = Math.hypot(l.x - a.x, l.y - a.y);
-        if (dist < a.radius) {
-            playZapTone(160, 0.12);
+            let dist = Math.hypot(l.x - a.x, l.y - a.y);
+            if (dist < a.radius) {
+                playZapTone(160, 0.12);
 
-            if (a.size > 1) {
-                spawnAsteroid(a.size - 1, a.x, a.y);
-                spawnAsteroid(a.size - 1, a.x, a.y);
+                if (a.size > 1) {
+                    spawnAsteroids(a.size - 1, a.x, a.y); // Fixed lookup signature
+                    spawnAsteroids(a.size - 1, a.x, a.y);
+                }
+
+                score += (4 - a.size) * 20;
+                document.getElementById('current-score').innerText = String(score).padStart(6, '0');
+
+                asteroids.splice(aIdx, 1);
+                lasers.splice(lIdx, 1);
+                break;
             }
-
-            score += (4 - a.size) * 20;
-            document.getElementById('current-score').innerText = String(score).padStart(6, '0');
-
-            asteroids.splice(aIdx, 1);
-            lasers.splice(lIdx, 1);
-            break;
         }
     }
-}
 
-for (let i = 0; i < asteroids.length; i++) {
+    for (let i = 0; i < asteroids.length; i++) {
         let a = asteroids[i];
         let dist = Math.hypot(ship.x - a.x, ship.y - a.y);
         if (dist < ship.r + a.radius) {
             handleGameOver();
             break;
         }
-}
+    }
 
-if (gameStarted && asteroids.length === 0) {
-    for (let i= 0; i < 5; i++) spawnAsteroid(3);
-}
+    if (gameStarted && asteroids.length === 0) {
+        for (let i = 0; i < 5; i++) spawnAsteroids(3);
+    }
 }
 
 function handleGameOver() {
-gameStarted = false;
-clearInterval(gameInterval);
-playZapTone (70, 0.5);
+    gameStarted = false;
+    clearInterval(gameInterval);
+    playZapTone (70, 0.5);
 
-document.getElementById('status-msg').innerText = "GAME OVER. HIT UP TO MANIFEST NEW SHIP";
+    document.getElementById('status-msg').innerText = "GAME OVER. HIT UP TO MANIFEST NEW SHIP";
 
-if (score > highScore) {
-    highScore = score;
-    localStorage.setItem('arcade_asteroids_highscore', highScore);
-    document.getlementById('game-hi-score').innerText = String(highscore).padStart(6, '0');
-}
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('arcade_asteroids_highscore', highScore);
+        document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0'); // Fixed selection method call name typo
+    }
 }
 
 function clearCanvas() {
+    ctx.fillStyle = '#020005'; // Clear with dark space color
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawGridBackground() {
     ctx.strokeStyle = '#1d0833';
     ctx.lineWidth = 0.5;
     const step = 40;
@@ -422,8 +435,14 @@ function clearCanvas() {
     for (let x = 0; x < canvas.width; x += step) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.hegiht);
+        ctx.lineTo(x, canvas.height);
         ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke(); // Fixed typo hegiht -> height :((
     }
 }
 
@@ -439,11 +458,11 @@ function drawShip() {
     ctx.shadowColor = '#00f0ff';
 
     ctx.beginPath();
-    ctx.moveTo(ship.r * 0.5, 0);
+    ctx.moveTo(ship.r * 1.5, 0); // Fixed ratio layout geometry width scale
     ctx.lineTo(-ship.r, -ship.r);
     ctx.lineTo(-ship.r * 0.5, 0);
     ctx.lineTo(-ship.r, ship.r);
-    ctx.closePatch();
+    ctx.closePath(); // Fixed function name closePatch -> closePath
     ctx.fill();
     ctx.stroke();
 
@@ -459,6 +478,7 @@ function drawLasers() {
     lasers.forEach(l => {
         ctx.beginPath();
         ctx.arc(l.x, l.y, 2.5, 0, Math.PI * 2);
+        ctx.fill(); // Added missing drawing fill call
     });
     ctx.restore();
 }
@@ -479,7 +499,7 @@ function drawAsteroids() {
             let xPos = ast.x + Math.cos(angle) * currRadius;
             let yPos = ast.y + Math.sin(angle) * currRadius;
 
-            if (i === 0) ctx.moveTo(xPos, yPos)
+            if (i === 0) ctx.moveTo(xPos, yPos);
             else ctx.lineTo(xPos, yPos);
         }
         ctx.closePath();
@@ -489,7 +509,9 @@ function drawAsteroids() {
     ctx.restore();
 }
 
-mainLoop();
+// Clear and render base screen frame initially
+clearCanvas();
+drawGridBackground();
     </script>
 </body>
 </html>
