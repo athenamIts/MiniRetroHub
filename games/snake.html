@@ -205,7 +205,7 @@ function playRetroTone(freq, duration) {
 
     // Volume Control - keeping it low and subtle
     // FIXED: gainValueAtTime -> gain.setValueAtTime
-    gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime); 
+    gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime); 
     gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
     
     osc.connect(gainNode);

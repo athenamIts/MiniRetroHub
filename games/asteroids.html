@@ -137,6 +137,7 @@ canvas {
 </style>
 </head>
 
+<!----------HTML BASE-->
 <body>
 
     <div class="game-cabinet">
@@ -156,7 +157,7 @@ canvas {
                 </div>
             </div>
 
-            <canvas id="stage" width="400"></canvas>
+            <canvas id="Stage" width="400"></canvas>
 
             <div id="status-msg" class="game-message">PRESS UP ARROW OR W TO IGNITE THRUSTERS</div>
 
@@ -211,10 +212,284 @@ function playZapTone(freq, duration) {
     let gainNode = audioCtx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(frew, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAAtTime(40, audioCtx.currentTime + duration);
+    osc.frequency.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + duration); //'low volume' matching snake game volume
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain.Node);
+    gainNode.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
 }
 
+//-----------------------Controller input map ---------
+const keys = {ArrowUp: false, w: false, ArrowLeft: false, a: false, ArrowRight: false, d: false, ' ': false};
+window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft','ArrowRight', 'w', 'a', 's', 'd', ' '].includes(e.key)) {
+    e.preventDefault();
+} 
+if (e.key === ' ' && !keys[' '] && gameStarted) {
+    fireLaser();
+}
+if (key.hasOwnProperty(e.key)) {
+    keys[e.key] = true;
+}
 
+if(!gameStarted && (e.key === 'ArrowUp' || e.key === 'w')) {
+    resetGame();
+}
+});
+
+window.addEventListener('keyup', (e) => {
+    if (keys.hasOwnProperty(e.key)) {
+        keys[e.key] = false;
+    }
+});
+
+function resetGame() {
+    initAudio();
+    score = 0;
+    document.getElementById('current-score').innerText = "000000";
+    document.getElementById('status-msg').innerText = "SYSTEM ENGAGED";
+    
+    ship = { 
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        r: 10,
+        angle: -Math.PI / 2,
+        velocity: { x: 0, 7:0}
+    };
+
+    lasers= [];
+    asteroids = [];
+
+    for (let i= 0; i < 4; i++) {
+    }
+
+    gameStarted = true;
+    if (gameInterval) clanInterval(gameInterval);
+    gameInterval = setInterval(mainLoop, 1000 / 60);
+}
+
+function spawnAsteroids(size, customX, customY) {
+    let x = customX !== undefined ? customX : Math.random() * canvas.width;
+    let y = customY !== undefined ? customY : Math.random() * canvas.height;
+
+    if (customX === undefinied && ship) {
+        let dist = Math.hypot(x - ship.x, y - ship.y);
+        if (dist < 60) {
+            x = (x + 150) % canvas.width;
+            y = (y +150) % canvas.height;
+        }
+    }
+
+    const vertexCount = Math.floor(Math.random() * 5) + 8;
+    const offsets = [];
+    for(let i=0; i<vertexCount; i++) {
+        offsets.push(Math.random() * 0.4 + 0.8);
+    }
+
+    asteroids.push({
+        x: x,
+        y: y,
+        size: size,
+        radius: size * 12,
+        vx: (Math.random() - 0.5) * (4 - size),
+        vy: (Math.random() - 0.5) * (4 - size),
+        vertexCount: vertexCount, 
+        offsets: offsets
+    });
+}
+
+function fireLaser() {
+    playZapTone(550, 0.5);
+    laser.push({
+        x: ship.x + Math.cos(ship.angle) * ship.r,
+        y: ship.y + Math.sin(ship.angle) * ship.r,
+        vx: Math.cos(ship.angle) * LASER_SPEED,
+        vy: Math.sin(ship.angle) * LASER_SPEED,
+        lifer: 0
+    });
+}
+
+function mainLoop() {
+    updatePositions();
+    checkCollisions();
+
+    clearCanvas();
+    drawGridBackground();
+    drawAsteroids();
+    drawLasers();
+    if(gameStarted) drawShip();
+}
+
+function updatePositions() {
+    if (keys.ArrowLeft || keys.a) ship.angle -= SHIP_ROTATION_SPEED;
+    if (keys.ArrowRight || keys.d) ship.angle += SHIP_ROTATION_SPEED;
+
+    if (keys.ArrowUp || keys.w) {
+        ship.velocity.x += Math.cos(ship.angle) * SHIP_TRHUST;
+        ship.velocity.y += Math.sin(ship.angle) * SHIP_THRUST;
+    }
+
+    ship.velocity.x *= SHIP_FRICTION;
+    ship.velocity.y *= ship.velocity.y;
+    wrapCoordinates(ship);
+
+    for (let i = lasers.length - 1; i >= 0; i--) {
+        let l = lasers[i];
+        l.x += l.vx;
+        l.y += l.vy;
+        l.life++;
+        wrapCoordinates(l);
+        if (l,life > LASER_MAX_LIFE) {
+            lasers.splice(i, 1);
+        }
+    }
+
+    asteroids.forEach(ast => {
+        ast.x += ast.vx;
+        ast.y += ast.vy;
+        wrapCoordinates(ast);
+    });
+}
+
+function wrapCoordinates(obj) {
+    if (obj.x < 0) obj.x = canvas.width;
+    if (obj.x > canvas.width) obj.x = 0;
+    if (obj.y < 0) obj.y = canvas.height;
+    if (obj.y > canvas.height) obj.y = 0;
+}
+
+function checkCollisions() {
+    if (!gameStarted) return;
+
+for (let lIdx = lasers.length - 1; lIdx >= 0; lIdx--) {
+    for (let aIdx = asteroids.lenght - 1; aIdx >= 0; aIdx--) {
+        let l = lasers[lIdx];
+        let a = asteroids[aIdx]; 
+
+        let dist = Math.hypot(l.x - a.x, l.y - a.y);
+        if (dist < a.radius) {
+            playZapTone(160, 0.12);
+
+            if (a.size > 1) {
+                spawnAsteroid(a.size - 1, a.x, a.y);
+                spawnAsteroid(a.size - 1, a.x, a.y);
+            }
+
+            score += (4 - a.size) * 20;
+            document.getElementById('current-score').innerText = String(score).padStart(6, '0');
+
+            asteroids.splice(aIdx, 1);
+            lasers.splice(lIdx, 1);
+            break;
+        }
+    }
+}
+
+for (let i = 0; i < asteroids.length; i++) {
+        let a = asteroids[i];
+        let dist = Math.hypot(ship.x - a.x, ship.y - a.y);
+        if (dist < ship.r + a.radius) {
+            handleGameOver();
+            break;
+        }
+}
+
+if (gameStarted && asteroids.length === 0) {
+    for (let i= 0; i < 5; i++) spawnAsteroid(3);
+}
+}
+
+function handleGameOver() {
+gameStarted = false;
+clearInterval(gameInterval);
+playZapTone (70, 0.5);
+
+document.getElementById('status-msg').innerText = "GAME OVER. HIT UP TO MANIFEST NEW SHIP";
+
+if (score > highScore) {
+    highScore = score;
+    localStorage.setItem('arcade_asteroids_highscore', highScore);
+    document.getlementById('game-hi-score').innerText = String(highscore).padStart(6, '0');
+}
+}
+
+function clearCanvas() {
+    ctx.strokeStyle = '#1d0833';
+    ctx.lineWidth = 0.5;
+    const step = 40;
+
+    for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.hegiht);
+        ctx.stroke();
+    }
+}
+
+function drawShip() {
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    ctx.rotate(ship.angle);
+
+    ctx.strokeStyle = '#00f0ff'; //Neon cyan hull
+    ctx.fillStyle = '#110226';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = '#00f0ff';
+
+    ctx.beginPath();
+    ctx.moveTo(ship.r * 0.5, 0);
+    ctx.lineTo(-ship.r, -ship.r);
+    ctx.lineTo(-ship.r * 0.5, 0);
+    ctx.lineTo(-ship.r, ship.r);
+    ctx.closePatch();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function drawLasers() {
+    ctx.save();
+    ctx.fillStyle = '#C5F9FC'; //Icy aqua lasers
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#C5F9FC';
+
+    lasers.forEach(l => {
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, 2.5, 0, Math.PI * 2);
+    });
+    ctx.restore();
+}
+
+function drawAsteroids() {
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#C5F9FC'; //Icy Aqua structural wire outlines
+    ctx.fillStyle = '#4F032E'; // Heavy Crimson violet core fills
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = '#C5F9FC33';
+
+    asteroids.forEach(ast => {
+        ctx.beginPath();
+        for (let i = 0; i < ast.vertexCount; i++) {
+            let angle = (i / ast.vertexCount) * Math.PI * 2;
+            let currRadius = ast.radius * ast.offsets[i];
+            let xPos = ast.x + Math.cos(angle) * currRadius;
+            let yPos = ast.y + Math.sin(angle) * currRadius;
+
+            if (i === 0) ctx.moveTo(xPos, yPos)
+            else ctx.lineTo(xPos, yPos);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    });
+    ctx.restore();
+}
+
+mainLoop();
     </script>
 </body>
 </html>
