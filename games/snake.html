@@ -7,6 +7,7 @@
      <link rel="preconnect" href="https://fonts.googleapis.com">
      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
      <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+     <!-------UI/UX DESIGN------>
      <style>
         /* Reset & theme system variables*/
         * {
@@ -36,7 +37,9 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100hv;
+            min-height: 100vh; /*forces browser to calculate vertical center*/
+            width: 100vw; /*ensures it covers totl width*/
+            margin: 0;
             overflow: hidden;
             padding: 20px;
         }
@@ -130,7 +133,7 @@
 
      </style>
      </head>
-
+<!---------ACTUAL HTML BASE:)----------->
      <body>
 
         <div class="game-cabinet">
@@ -175,6 +178,65 @@ let score = 0;
 let highScore = localStorage.getItem('arcade_snake_highscore') || 0;
 let gameInterval = null;
 let gameStarted = false;
+
+//--------- RETRO CHIPTUNE AUDIO SYSTEM ------------
+let audioCtx = null;
+let musicInterval = null;
+let noteIndex = 0;
+
+// FIXED: Restored the missing melody array array details!
+const melody = [110, 110, 130, 110, 146, 146, 130, 164]; 
+
+// FIXED: Changed 'const' back to a standard function declaration
+function initAudio() {
+    if (audioCtx) return; // Already initialized
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playRetroTone(freq, duration) {
+    if (!audioCtx) return;
+
+    // Create synthesizer nodes
+    let osc = audioCtx.createOscillator(); 
+    let gainNode = audioCtx.createGain();
+
+    osc.type = 'triangle'; // 'triangle' = soft smooth retro low-fi bass sound
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    // Volume Control - keeping it low and subtle
+    // FIXED: gainValueAtTime -> gain.setValueAtTime
+    gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime); 
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+function startBackgroundMusic() {
+    initAudio();
+    if (musicInterval) clearInterval(musicInterval);
+
+    noteIndex = 0;
+    // Play a new low note every 250ms to create an 'arcade' pulse rhythm
+    // FIXED: Corrected the standard arrow function opening syntax (e) => or () =>
+    musicInterval = setInterval(() => {
+        // FIXED: melody.lenght -> melody.length, currentNode -> currentNote, playRetriTone -> playRetroTone
+        let currentNote = melody[noteIndex % melody.length];
+        playRetroTone(currentNote, 0.22);
+        noteIndex++;
+    }, 250);
+}
+
+function stopBackgroundMusic() {
+    if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null; // FIXED: Added missing terminating semicolon
+    }
+}
+//---------------------------------------------
 
 // Display initial formatted high score - FIXED: pasStart -> padStart
 document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
@@ -271,6 +333,7 @@ function checkGameOver() {
 // State cleanups when failure conditions hits
 function handleGameOver() {
     clearInterval(gameInterval);
+    stopBackgroundMusic();
     // FIXED: getElemebtById -> getElementById, innexText -> innerText
     document.getElementById('status-msg').innerText = "GAME OVER. PRESS ANY ARROW TO RESTART";
 
@@ -301,6 +364,9 @@ window.addEventListener('keydown', (e) => {
         score = 0;
         document.getElementById('current-score').innerText = "000000";
         document.getElementById('status-msg').innerText = "PLAYING...";
+        
+        startBackgroundMusic();
+        
         spawnFood();
         gameStarted = true;
         // FIXED: mainloop -> mainLoop (matching casing)
@@ -318,6 +384,7 @@ window.addEventListener('keydown', (e) => {
 clearCanvas();
 drawFood();
 drawSnake();
+
 </script>
 
      </body>
