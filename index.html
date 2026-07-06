@@ -38,7 +38,7 @@
 
                     <nav class="game-menu">
                         <a href="games/snake.html" class="menu-item active">
-                            <span class="pinter">▶</span> RETRO SNAKE
+                            <span class="pinter">▶ </span> RETRO SNAKE
                         </a>
                     </nav>
                 </div>
@@ -54,7 +54,7 @@
             //Load High Score from LocalStorage when the page mounts
             window.addEventListener('DOMContentLoaded', () => {
                 const savedScore = localStorage.getItem('arcade_snake_highscore') || 0;
-                //Format score with leading zerios (e.g., 000120)
+                //Format score with leading zeros (e.g., 000120)
                 const formattedScore = String(savedScore).padStart(6, '0');
                 document.getElementById('menu-hi-score').innerText = formattedScore;
             });
