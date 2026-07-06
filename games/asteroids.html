@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Arcade Cabinet - Asteroids Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<!----------INTERFACE---------->
+
+<style>
+    /* Shared CSS Variables from cabinet stylebox*/
+    :root {
+        --bg-dark: #0d0118;
+        --neon-cyan: #00f0ff;
+        --neon-magenta: #ff00ff;
+        --neon-amber: #ffb800;
+        --icy-aqua: #C5F9FC;
+        --crimson-violet: #4F032E; 
+    }
+
+body {
+    background-color: var(--bg-dark);
+    background-image:
+    linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
+    background-size: 30px 30px;
+
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    width: 100vw;
+    margin: 0;
+    overflow: hidden;
+    padding: 20px;
+}
+
+/*Outer wrapper matching dashboard frame scale*/
+.game-cabinet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 500;
+    gap: 15px;
+}
+
+.game-header {
+    text-align: center;
+}
+
+.game-title {
+    font-size: 24px;
+    letter-spacing: 1px;
+    text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
+    margin-bottom: 5px;
+}
+
+/*Game UI CRT monitor display box*/
+.arcade-monitor {
+    position: relative;
+    width: 100%;
+    background-color: #180b2b;
+    border: 6px solid #492576;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    box-sizing: border-box;
+}
+
+/*Subtitle score tracking row*/
+.scoreboard {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 11px;
+}
+
+.score-box .val {
+    color: var(--neon-amber);
+    text-shadow: 0 0 5px var(--neon-amber);
+    margin-top: 5px;
+}
+
+.hi-box {
+    text-align: right;
+}
+
+.hi-box .val {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 5px var(--neon-cyan);
+    margin-top: 5px;
+}
+
+/*HTML5 Game canvas frame*/
+canvas {
+    background-color: #020005; /*Deep space dark base pass*/
+    box-shadow:inset 0 0 15px rgba(0, 0, 0, 0.9);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 2p solid #311554;
+}
+
+/*Action message overlays*/
+.game-message {
+        font-size: 10px;
+        color: var(--neon-magenta);
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .controls-hint {
+        font-size: 8px;
+        color: #7b52ab;
+        text-align: center;
+        line-height: 1.6px;
+        margin-top: -5px;
+    }
+
+    /*Back button navigation style*/
+    .back-btn {
+        font-size: 12px;
+        color: #7b52ab;
+        text-align: center;
+        text-decoration: none;
+        margin-top: 5px;
+        transition: all 0.2s ease;
+        display: inline-block;
+    }
+
+    .back-btn:hover {
+        color: var(--neon-cyan);
+        text-shadow: 0 0 8px var(--neon-cyan)
+    }
+</style>
+</head>
+
+<body>
+
+    <div class="game-cabinet">
+        <header class="game-header">
+            <h1 class="game-title">ASTEROIDS</h1>
+        </header>
+
+        <div class="arcade-monitor">
+            <div class="scoreboard">
+                <div class="score-box">
+                    <div>SCORE</div>
+                    <div id="current-score" class="val">000000</div>
+                </div>
+                <div class="hi-box">
+                    <div>HI-SCORE</div>
+                    <div id="game-hi-score" class="val">000000</div>
+                </div>
+            </div>
+
+            <canvas id="stage" width="400"></canvas>
+
+            <div id="status-msg" class="game-message">PRESS UP ARROW OR W TO IGNITE THRUSTERS</div>
+
+            <div class="control-hint">
+                [W / UP] THRUST &bull; [A/D / LEFT/RIGHT] ROTATE &bull; [SPACE] FIRE LASER
+            </div>
+        </div>
+
+        <footer>
+            <a href="../index.html" class="back-btn">◀ BACK TO MAIN HUB</a>
+        </footer>
+    </div>
+
+<!-----JAVASCRIPT--------------------------------->
+    <script>
+const canvas = document.getElementById('Stage') || 0;
+const ctx = canvas.getContext('2d');
+
+const gridSize = 20;
+const titleCount = canvas.width / gridSize;
+
+//Persistent cabinet memory state
+let score = 0;
+let highScore = localStorage.getItem('arcade.asteroids_highscore') || 0;
+document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
+
+let gameInterval = null;
+let gameStarted = false;
+
+//----Entity state systems
+let ship;
+let lasers= [] ;
+let asteroids = [];
+
+//Config Variables-------
+const LASER_SPEED = 7;
+const LASER_MAX_LIFE = 60;
+const SHIP_ROTATION_SPEED = 0.1;
+const SHIP_THRUST = 0.15;
+const SHIP_FRICTION = 0.985;
+
+// Audio context infraestructure
+let audioCtx = null;
+function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playZapTone(freq, duration) {
+    if (!audioCtx) return;
+    let osc = audioCtx.createOscillator();
+    let gainNode = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(frew, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAAtTime(40, audioCtx.currentTime + duration);
+}
+
+
+    </script>
+</body>
+</html>
