@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Arcade Cabinet - Cyber Runner Module</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0d0118;
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff00ff;
+            --neon-amber: #ffb800;
+            --icy-aqua: #C5F9FC;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+              linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
+            background-size: 30px 30px;
+            
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100vw;
+            margin: 0;
+            overflow: hidden;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-cabinet {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            gap: 15px;
+        }
+
+        .game-header {
+            text-align: center;
+        }
+
+        .game-title {
+            font-size: 24px;
+            letter-spacing: 1px;
+            text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
+            margin-bottom: 5px;
+        }
+
+        .arcade-monitor {
+            position: relative;
+            width: 100%;
+            background-color: #180b2b;
+            border: 6px solid #492576;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(157, 0, 255, 0.5);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            box-sizing: border-box;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 11px;
+        }
+
+        .score-box .val {
+            color: var(--neon-amber);
+            text-shadow: 0 0 5px var(--neon-amber);
+            margin-top: 5px;
+        }
+
+        .hi-box {
+            text-align: right;
+        }
+
+        .hi-box .val {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan);
+            margin-top: 5px;
+        }
+
+        canvas {
+            background-color: #020005;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            border: 2px solid #311554;
+        }
+
+        .game-message {
+            font-size: 10px;
+            color: var(--neon-magenta);
+            text-shadow: 0 0 5px var(--neon-magenta);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .controls-hint {
+            font-size: 8px;
+            color: #7b52ab;
+            text-align: center;
+            line-height: 1.6;
+            margin-top: -5px;
+        }
+
+        .back-btn {
+            font-size: 12px;
+            color: #7b52ab;
+            text-decoration: none;
+            margin-top: 5px;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-cabinet">
+    <header class="game-header">
+        <h1 class="game-title">CYBER RUNNER</h1>
+    </header>
+
+    <div class="arcade-monitor">
+        <div class="scoreboard">
+            <div class="score-box">
+                <div>SCORE</div>
+                <div id="current-score" class="val">000000</div>
+            </div>
+            <div class="hi-box">
+                <div>HI-SCORE</div>
+                <div id="game-hi-score" class="val">000000</div>
+            </div>
+        </div>
+        
+        <canvas id="stage" width="400" height="400"></canvas>
+
+        <div id="status-msg" class="game-message">PRESS UP ARROW, W, OR SPACE TO RUN</div>
+        
+        <div class="controls-hint">
+            [W / UP / SPACE] JUMP &bull; [S / DOWN] DUCK / FAST-DROP
+        </div>
+    </div>
+
+    <footer>
+        <a href="../index.html" class="back-btn">◀ BACK TO MAIN HUB</a>
+    </footer>
+</div>
+
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+
+// Cabinet High Score Loading
+let score = 0;
+let highScore = localStorage.getItem('arcade_cyberrunner_highscore') || 0;
+document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
+
+let gameInterval = null;
+let gameStarted = false;
+
+// Physics Config Mapping
+const GROUND_Y = 320;
+const GRAVITY = 0.6;
+const JUMP_FORCE = -12;
+
+let gameSpeed = 4;
+let obstacles = [];
+let obstacleTimer = 0;
+
+// Player Entity Definition
+let runner = {
+    x: 50,
+    y: GROUND_Y,
+    width: 20,
+    height: 30,
+    vy: 0,
+    isJumping: false,
+    isDucking: false
+};
+
+// Synth Audio Context Engine
+let audioCtx = null;
+function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playBleepTone(freq, duration, type = 'triangle') {
+    if (!audioCtx) return;
+    let osc = audioCtx.createOscillator();
+    let gainNode = audioCtx.createGain();
+    
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    
+    gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+// Controller Event Map Listeners
+window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'w', 's', ' '].includes(e.key)) {
+        e.preventDefault();
+    }
+
+    if (!gameStarted && ['ArrowUp', 'w', ' '].includes(e.key)) {
+        resetGame();
+        return;
+    }
+
+    if (gameStarted) {
+        if (['ArrowUp', 'w', ' '].includes(e.key) && !runner.isJumping && !runner.isDucking) {
+            runner.vy = JUMP_FORCE;
+            runner.isJumping = true;
+            playBleepTone(400, 0.08);
+        }
+        if (['ArrowDown', 's'].includes(e.key)) {
+            if (runner.isJumping) {
+                runner.vy = 8; // Heavy fast drop if pressed mid-air
+            } else {
+                runner.isDucking = true;
+            }
+        }
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (['ArrowDown', 's'].includes(e.key)) {
+        runner.isDucking = false;
+    }
+});
+
+function resetGame() {
+    initAudio();
+    score = 0;
+    gameSpeed = 4;
+    obstacles = [];
+    obstacleTimer = 0;
+    
+    runner.y = GROUND_Y;
+    runner.vy = 0;
+    runner.isJumping = false;
+    runner.isDucking = false;
+
+    document.getElementById('current-score').innerText = "000000";
+    document.getElementById('status-msg').innerText = "SYSTEM REBOOTED";
+    
+    gameStarted = true;
+    if (gameInterval) clearInterval(gameInterval);
+    gameInterval = setInterval(mainLoop, 1000 / 60);
+}
+
+function mainLoop() {
+    updatePhysics();
+    manageObstacles();
+    checkCollisions();
+    
+    // Render passes
+    clearCanvas();
+    drawEnvironment();
+    drawObstacles();
+    drawRunner();
+}
+
+function updatePhysics() {
+    if (!gameStarted) return;
+
+    // Score increments automatically by surviving
+    score += 1;
+    if (score % 5 === 0) {
+        document.getElementById('current-score').innerText = String(Math.floor(score / 5)).padStart(6, '0');
+    }
+
+    // Dynamic difficulty accelerator
+    if (score % 500 === 0 && gameSpeed < 10) {
+        gameSpeed += 0.5;
+        playBleepTone(600, 0.1, 'square'); // Alert flash tone
+    }
+
+    // Apply gravity transformations
+    runner.vy += GRAVITY;
+    runner.y += runner.vy;
+
+    // Constrain to floor baseline
+    let currentGround = GROUND_Y;
+    if (runner.y >= currentGround) {
+        runner.y = currentGround;
+        runner.vy = 0;
+        runner.isJumping = false;
+    }
+}
+
+function manageObstacles() {
+    if (!gameStarted) return;
+
+    obstacleTimer++;
+    // Spawn randomized obstacles based on a pacing threshold
+    if (obstacleTimer > Math.max(50, 100 - gameSpeed * 5)) {
+        if (Math.random() < 0.4) {
+            let type = Math.random() < 0.6 ? 'spike' : 'drone';
+            
+            if (type === 'spike') {
+                obstacles.push({
+                    x: canvas.width,
+                    y: GROUND_Y - 20,
+                    width: 15,
+                    height: 20,
+                    type: 'spike'
+                });
+            } else {
+                // High drone requires ducking, hovering above ground
+                obstacles.push({
+                    x: canvas.width,
+                    y: GROUND_Y - 45,
+                    width: 20,
+                    height: 15,
+                    type: 'drone'
+                });
+            }
+            obstacleTimer = 0;
+        }
+    }
+
+    // Clean out off-screen entities
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+        obstacles[i].x -= gameSpeed;
+        if (obstacles[i].x + obstacles[i].width < 0) {
+            obstacles.splice(i, 1);
+        }
+    }
+}
+
+function checkCollisions() {
+    if (!gameStarted) return;
+
+    // Calculate dynamic character bounding box values based on duck modifiers
+    let rx = runner.x;
+    let ry = runner.isDucking ? runner.y - 15 : runner.y - runner.height;
+    let rw = runner.width;
+    let rh = runner.isDucking ? 15 : runner.height;
+
+    for (let i = 0; i < obstacles.length; i++) {
+        let obs = obstacles[i];
+        
+        if (rx < obs.x + obs.width &&
+            rx + rw > obs.x &&
+            ry < obs.y + obs.height &&
+            ry + rh > obs.y) {
+            handleGameOver();
+            break;
+        }
+    }
+}
+
+function handleGameOver() {
+    gameStarted = false;
+    clearInterval(gameInterval);
+    playBleepTone(120, 0.4, 'sawtooth'); // Deep retro explosion crash
+
+    document.getElementById('status-msg').innerText = "GAME OVER. HIT UP OR SPACE TO RESTART";
+
+    let finalScore = Math.floor(score / 5);
+    if (finalScore > highScore) {
+        highScore = finalScore;
+        localStorage.setItem('arcade_cyberrunner_highscore', highScore);
+        document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
+    }
+}
+
+// --- Graphical Render Implementations ---
+
+function clearCanvas() {
+    ctx.fillStyle = '#020005';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawEnvironment() {
+    // 1. Subtle Background Grid Wireframe Mesh
+    ctx.strokeStyle = '#1d0833';
+    ctx.lineWidth = 0.5;
+    const step = 40;
+    for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+    }
+
+    // 2. Neon-Magenta Glowing Ground Line Rail
+    ctx.strokeStyle = '#ff00ff';
+    ctx.lineWidth = 4;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#ff00ff';
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(canvas.width, GROUND_Y);
+    ctx.stroke();
+    ctx.shadowBlur = 0; // Reset canvas layout glow tracking filters
+}
+
+function drawRunner() {
+    ctx.save();
+    ctx.strokeStyle = '#00f0ff';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#00f0ff';
+
+    if (runner.isDucking) {
+        // Render a streamlined sleek sliding compact cursor shape
+        ctx.fillStyle = '#110226';
+        ctx.beginPath();
+        ctx.moveTo(runner.x, runner.y);
+        ctx.lineTo(runner.x + runner.width, runner.y);
+        ctx.lineTo(runner.x + runner.width - 5, runner.y - 15);
+        ctx.lineTo(runner.x + 5, runner.y - 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    } else {
+        // Render the sharp upward pointing delta chassis cursor triangle
+        ctx.fillStyle = '#110226';
+        ctx.beginPath();
+        ctx.moveTo(runner.x, runner.y);
+        ctx.lineTo(runner.x + runner.width, runner.y);
+        ctx.lineTo(runner.x + (runner.width / 2), runner.y - runner.height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawObstacles() {
+    ctx.save();
+    obstacles.forEach(obs => {
+        if (obs.type === 'spike') {
+            // Icy Aqua Spikes
+            ctx.strokeStyle = '#C5F9FC';
+            ctx.fillStyle = '#102d30';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = '#C5F9FC';
+            
+            ctx.beginPath();
+            ctx.moveTo(obs.x, obs.y + obs.height);
+            ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+            ctx.lineTo(obs.x + (obs.width / 2), obs.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else {
+            // Neon Amber Hover Drones
+            ctx.strokeStyle = '#ffb800';
+            ctx.fillStyle = '#302300';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = '#ffb800';
+            
+            ctx.beginPath();
+            ctx.rect(obs.x, obs.y, obs.width, obs.height);
+            ctx.fill();
+            ctx.stroke();
+        }
+    });
+    ctx.restore();
+}
+
+// Initial draw sequence setup
+clearCanvas();
+drawEnvironment();
+</script>
+</body>
+</html>
