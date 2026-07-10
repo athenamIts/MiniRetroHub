@@ -1,358 +1,509 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Arcade Cabinet - Space Invaders Module</title>
-        <link href="https://font.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-        <style>
-            :root {
-                --bg-dark: #0d0118;
-                --neon-cyan: #00f0ff;
-                --neon-magenta: #ff00ff;
-                --neon-amber: #ffb800;
-                --icy-aqua: #C5F9FC;
-            }
+<head>
+    <meta charset="UTF-8">
+    <title>Arcade Cabinet - Space Invaders Module</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0d0118;
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff00ff;
+            --neon-amber: #ffb800;
+            --icy-aqua: #C5F9FC;
+        }
 
-            body {
-                background-color: var(--bg-dark);
-                background-image:
-                linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
-                linear-gradient(90def, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
-                background-size: 30px 30px;
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+              linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
+            background-size: 30px 30px;
             
             color: #fff;
             font-family: 'Press Start 2P', monospace;
             display: flex;
             justify-content: center;
+            align-items: center;
             min-height: 100vh;
             width: 100vw;
             margin: 0;
             overflow: hidden;
             padding: 20px;
             box-sizing: border-box;
-            }
+        }
 
-            .game-cabinet {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                width: 100%;
-                max-width: 500px;
-                gap: 15px;
-            }
+        .game-cabinet {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            gap: 15px;
+        }
 
-            .game-header {
-                text-align: center;
-            }
+        .game-header {
+            text-align: center;
+        }
 
-            .game-title {
-                font-size: 24px;
-                letter-spacing: 1px;
-                text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
-                margin-bottom: 5px;
-            }
+        .game-title {
+            font-size: 24px;
+            letter-spacing: 1px;
+            text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
+            margin-bottom: 5px;
+        }
 
-            .arcade-monitor {
-                position: relative;
-                width: 100%;
-                background-color: #180b2b;
-                border: 6px solid #492576;
-                border-radius: 28px;
-                box-shadow: 0 0 25px rgba(157, 0, 255, 0.5);
-                padding: 15px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 15px;
-                box-sizing: border-box;
-            }
+        .arcade-monitor {
+            position: relative;
+            width: 100%;
+            background-color: #180b2b;
+            border: 6px solid #492576;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(157, 0, 255, 0.5);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            box-sizing: border-box;
+        }
 
-            .scoreboard {
-                display: flex;
-                justify-content: space-between;
-                width: 100%;
-                font-size: 11px
-            }
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 11px;
+        }
 
-            .score-box .val {
-                color: var(--neon-amber);
-                text-shadow: 0 0 5px var(--neon-amber);
-                margin-top: 5px;
-            }
+        .score-box .val {
+            color: var(--neon-amber);
+            text-shadow: 0 0 5px var(--neon-amber);
+            margin-top: 5px;
+        }
 
-            .hi-box {
-                text-align: right;
-            }
+        .hi-box {
+            text-align: right;
+        }
 
-            .hi-box .val {
-                color: var(--neon-cyan);
-                text-shadow: 0 0 5px var(--neon-cyan);
-                margin-top: 5px;
-            }
+        .hi-box .val {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan);
+            margin-top: 5px;
+        }
 
-            canvas {
-                background-color: #020005;
-                box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
-                max-width: 100%;
-                aspect-ratio: 1 / 1;
-                border: 2px solid #311554;
-            }
+        canvas {
+            background-color: #020005;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            border: 2px solid #311554;
+        }
 
-            .game-message {
-                font-size: 10px;
-                color: var(--neon-magenta);
-                text-shadow: 0 0 5px var(--neon-magenta);
-                text-align: center;
-                line-height: 1.4;
-            }
+        .game-message {
+            font-size: 10px;
+            color: var(--neon-magenta);
+            text-shadow: 0 0 5px var(--neon-magenta);
+            text-align: center;
+            line-height: 1.4;
+        }
 
-            .controls-hint {
-                font-size: 8px;
-                color: #7b52ab;
-                text-align: center;
-                line-height: 1.6;
-                margin-top: -5;
-            }
+        .controls-hint {
+            font-size: 8px;
+            color: #7b52ab;
+            text-align: center;
+            line-height: 1.6;
+            margin-top: -5px;
+        }
 
-            .back-btn {
-                font-size: 12px;
-                color: #7b52ab;
-                text-decoration: none;
-                margin-top: 5px;
-                transition: all 0.2s ease;
-                display: inline-block;
-            }
+        .back-btn {
+            font-size: 12px;
+            color: #7b52ab;
+            text-decoration: none;
+            margin-top: 5px;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
 
-            .back-btn:hover {
-                color: var(--neon-cyan);
-                text-shadow: 0 0 8px var(--neon-cyan);
-            }
-        </style>
-    </head>
+        .back-btn:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+    </style>
+</head>
+<body>
+<!-----------HTML-------->
+<div class="game-cabinet">
+    <header class="game-header">
+        <h1 class="game-title">SPACE INVADERS</h1>
+    </header>
 
-    <!------HTML------->
-    <div class="game-cabinet">
-        <header class="game-header">
-            <h1 class="game-title">SPACE INVADERS</h1>
-        </header>
-
-        <div class="arcade-monitor">
-            <div class="scoreboard">
-                <div class="score-board">
-                    <div>SCORE</div>
-                    <div id="current-score" class="val">000000</div>
-                </div>
-                <div class="hi-box">
-                    <div>HI-SCORE</div>
-                    <div id="game-hi-score" class="val">000000</div>
-                </div>
+    <div class="arcade-monitor">
+        <div class="scoreboard">
+            <div class="score-box">
+                <div>SCORE</div>
+                <div id="current-score" class="val">000000</div>
             </div>
-
-            <canvas id="stage" width="400" height="400"></canvas>
-
-            <div id="status-msg" class="game-message">PRESS A/D OR ARROWS TO MOVE &bull; SPACE TO START</div>
-
-            <div class="controls-hint">
-                [A/D or LEFT/RIGHT] MOVE DEFENDER &bull; [SPACE] FIRE LASER
+            <div class="hi-box">
+                <div>HI-SCORE</div>
+                <div id="game-hi-score" class="val">000000</div>
             </div>
         </div>
+        
+        <canvas id="stage" width="400" height="400"></canvas>
 
-        <footer>
-            <a href=".../index.html" class="back-btn">◀ BACK TO MAIN HUB</a>
-        </footer>
+        <div id="status-msg" class="game-message">PRESS A/D OR ARROWS TO MOVE &bull; SPACE TO START</div>
+        
+        <div class="controls-hint">
+            [A/D or LEFT/RIGHT] MOVE DEFENDER &bull; [SPACE] FIRE LASER
+        </div>
     </div>
 
-    <script>
-        const canvas = document.getElementById('stage');
-        const ctx = canvas.getContext('2d');
+    <footer>
+        <a href="../index.html" class="back-btn">◀ BACK TO MAIN HUB</a>
+    </footer>
+</div>
 
-        let score = 0;
-        let highScore = localStorage.getItem('arcade_invaders_highScore') || 0;
-        document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
-        
-        let gameInterval = null;
-        let gameStarted = false;
+<!-----------javascript---------->
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
 
-        // entities array banks
-        let defender;
-        let playerLasers = [];
-        let alienLasers = [];
-        let invaders = [];
-        let bunkers = [];
+let score = 0;
+let highScore = localStorage.getItem('arcade_invaders_highscore') || 0;
+document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
 
-        //game balancing parameters
-        const DEFENDER_SPEED = 4;
-        const LASER_SPEED = 5;
-        let invaderDirection = 1; // 1 = Right, -1 = Left
-        let invaderSpeed = 1;
-        const INVADER_DROP = 12;
-        let alienFireRate = 0.015; //probability per frame updates
+let gameInterval = null;
+let gameStarted = false;
 
-        const keys = {ArrowLeft: false, a: false, ArrowRight: false, d: false, '': false};
+// Entities array banks
+let defender;
+let playerLasers = [];
+let alienLasers = [];
+let invaders = [];
+let bunkers = [];
 
-        //synth audio infraestructure
-        let audioCtx = null;
-        function initAudio() {
-            if (audioCtx) return;
-            audioCtx = new (window.AudioContext || window.webkitAudioContext) ();
-        }
+// Game balancing Parameters
+const DEFENDER_SPEED = 4;
+const LASER_SPEED = 5;
+let invaderDirection = 1; // 1 = Right, -1 = Left
+let invaderSpeed = 1;
+const INVADER_DROP = 12;
+let alienFireRate = 0.015; // Probability per frame updates
 
-        function playSynthTone(freq, duration, type = 'square') {
-            if (!audioCtx) return;
-            let osc = audioCtx.createOscillator();
-            let gainNode = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
-        }
+const keys = { ArrowLeft: false, a: false, ArrowRight: false, d: false, ' ': false };
 
-        //Controls loop map event hook
-        window.addEventListener('keydown', (e) => {
-            if (['ArrowLeft', 'ArrowRight', 'a', 'd', ''].includes(e.key)) {
-                e.preventDefault();
-            }
-            if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
-        });
+// Synth audio infrastructure
+let audioCtx = null;
+function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
 
-        function resetGame() {
-            initAudio();
-            score = 0;
-            invaderSpeed = 1;
-            invaderDirection = 1;
-            playerLaser = [];
-            alienLaser = [];
+function playSynthTone(freq, duration, type = 'square') {
+    if (!audioCtx) return;
+    let osc = audioCtx.createOscillator();
+    let gainNode = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0.03, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
 
-            document.getElementById('current-score').innerText = "000000";
-            document.getElementById('status-msg').innerText = "GRID REBOOTED"
+// Controls Loop map event hook
+window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd', ' '].includes(e.key)) {
+        e.preventDefault();
+    }
+    if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+    
+    if (e.key === ' ' && !gameStarted) {
+        resetGame();
+    }
+});
 
-            defender = { x: canvas.width / 2 - 15, y: 30, height: 15, lastFired: 0 };
+window.addEventListener('keyup', (e) => {
+    if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+});
 
-            setupInvaderGrid();
-            setupBunkers();
+function resetGame() {
+    initAudio();
+    score = 0;
+    invaderSpeed = 1;
+    invaderDirection = 1;
+    playerLasers = [];
+    alienLasers = [];
+    
+    document.getElementById('current-score').innerText = "000000";
+    document.getElementById('status-msg').innerText = "GRID REBOOTED";
 
-            gameStarted = true;
-            if (gameInterval) clearInterval(gameInterval);
-            gameInterval = setInterval(mainLoop, 1000 / 60);
-        }
+    defender = { x: canvas.width / 2 - 15, y: 360, width: 30, height: 15, lastFired: 0 };
+    
+    setupInvaderGrid();
+    setupBunkers();
 
-        function setupInvaderGrid() {
-            invaders = [];
-            const rows = 4;
-            const cols = 6;
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    invaders.push({
-                        x: 40 + c * 50,
-                        y: 50 + r * 35,
-                        width: 25,
-                        height: 20,
-                        alive: true
-                    });
-                }
-            }
-        }
+    gameStarted = true;
+    if (gameInterval) clearInterval(gameInterval);
+    gameInterval = setInterval(mainLoop, 1000 / 60);
+}
 
-        function setupBunkers() {
-            bunkers = [];
-            const spacing = canvas.width / (bunkerCount + 1);
-            for (let i = 0; i < bunkerCount; i++) {
-                bunkers.push({
-                x: spacing * (i + 1) - 20,
-                y: 310,
-                width: 40,
+function setupInvaderGrid() {
+    invaders = [];
+    const rows = 4;
+    const cols = 6;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            invaders.push({
+                x: 40 + c * 50,
+                y: 50 + r * 35,
+                width: 25,
                 height: 20,
-                hp: 5 //five solid hits until decay collapse
+                alive: true
             });
+        }
+    }
+}
+
+function setupBunkers() {
+    bunkers = [];
+    const bunkerCount = 3;
+    const spacing = canvas.width / (bunkerCount + 1);
+    for (let i = 0; i < bunkerCount; i++) {
+        bunkers.push({
+            x: spacing * (i + 1) - 20,
+            y: 310,
+            width: 40,
+            height: 20,
+            hp: 5 // five solid hits until decay collapse
+        });
+    }
+}
+
+function mainLoop() {
+    updatePositions();
+    processCombatLogic();
+    checkCollisions();
+    
+    clearCanvas();
+    drawGridBackground();
+    drawBunkers();
+    drawEntities();
+}
+
+function updatePositions() {
+    if (!gameStarted) return;
+
+    // player lateral vectors
+    if (keys.ArrowLeft || keys.a) defender.x = Math.max(0, defender.x - DEFENDER_SPEED);
+    if (keys.ArrowRight || keys.d) defender.x = Math.min(canvas.width - defender.width, defender.x + DEFENDER_SPEED);
+
+    // player projectile triggers
+    if (keys[' '] && Date.now() - defender.lastFired > 400) {
+        playerLasers.push({ x: defender.x + defender.width / 2 - 2, y: defender.y, vy: -LASER_SPEED });
+        defender.lastFired = Date.now();
+        playSynthTone(700, 0.06, 'triangle');
+    }
+
+    // move laser vectors
+    playerLasers.forEach((l, idx) => { l.y += l.vy; if (l.y < 0) playerLasers.splice(idx, 1); });
+    alienLasers.forEach((l, idx) => { l.y += l.vy; if (l.y > canvas.height) alienLasers.splice(idx, 1); });
+
+    // enemy cluster racking Matrix
+    let changeDirection = false;
+    invaders.forEach(inv => {
+        inv.x += invaderSpeed * invaderDirection;
+        if (inv.x + inv.width > canvas.width || inv.x < 0) {
+            changeDirection = true;
+        }
+    });
+
+    if (changeDirection) {
+        invaderDirection *= -1;
+        invaders.forEach(inv => { inv.y += INVADER_DROP; });
+        invaderSpeed += 0.15; // incremental acceleration drop loop modifier
+    }
+
+    // random enemy counter attacks
+    if (Math.random() < alienFireRate && invaders.length > 0) {
+        const randomInvader = invaders[Math.floor(Math.random() * invaders.length)];
+        alienLasers.push({
+            x: randomInvader.x + randomInvader.width / 2,
+            y: randomInvader.y + randomInvader.height,
+            vy: LASER_SPEED - 1
+        });
+        playSynthTone(300, 0.08, 'sawtooth');
+    }
+}
+
+function processCombatLogic() {
+    // Laser vs Bunker Collisions
+    for (let bIdx = bunkers.length - 1; bIdx >= 0; bIdx--) {
+        let b = bunkers[bIdx];
+
+        // Player Lasers intercepting shields
+        for (let pIdx = playerLasers.length - 1; pIdx >= 0; pIdx--) {
+            let l = playerLasers[pIdx];
+            if (l.x > b.x && l.x < b.x + b.width && l.y > b.y && l.y < b.y + b.height) {
+                playerLasers.splice(pIdx, 1);
+                b.hp--;
             }
         }
-
-        function mainLoop() {
-            updatePositions();
-            processCombatLogic();
-            checkCollisions();
-
-            clearCanvas();
-            drawGridBackground();
-            drawBunkers();
-            drawEntities();
+        // Enemy lasers hitting shields
+        for (let aIdx = alienLasers.length - 1; aIdx >= 0; aIdx--) {
+            let l = alienLasers[aIdx];
+            if (l.x > b.x && l.x < b.x + b.width && l.y > b.y && l.y < b.y + b.height) {
+                alienLasers.splice(aIdx, 1);
+                b.hp--;
+            }
         }
+        if (b.hp <= 0) bunkers.splice(bIdx, 1);
+    }
+}
 
-        function updatePositions() {
-            if (!gameStarted) return;
-
-            //player lateral vectors¿
-            if (keys.ArrowLeft || keys.a) defender.x = Math.max(0, defender.x - DEFENDER_SPEED);
-            if (keys.ArrowRight || keys.d) defender.x = Math.min(canvas.width - defender.width, defender.x + DEFENDER_SPEED);
-            
-            //Player projectile triggers
-            if (keys[''] && Date.now() - defender.lasFired > 400) {
-                playerLasers.push({x: defenser.x + defender.width / 2 - 2, y: defender.y, vy: -LASER_SPEED });
-                defender.lasFired = Date.now();
-                playSynthTone(700, 0.06, 'triangle');
+function checkCollisions() {
+    // Player Laser vs Invader Collision Matrix
+    for (let lIdx = playerLasers.length - 1; lIdx >= 0; lIdx--) {
+        let l = playerLasers[lIdx];
+        for (let iIdx = invaders.length - 1; iIdx >= 0; iIdx--) {
+            let inv = invaders[iIdx];
+            if (l.x > inv.x && l.x < inv.x + inv.width && l.y > inv.y && l.y < inv.y + inv.height) {
+                playerLasers.splice(lIdx, 1);
+                invaders.splice(iIdx, 1);
+                score += 30;
+                document.getElementById('current-score').innerText = String(score).padStart(6, '0');
+                playSynthTone(450, 0.05, 'square');
+                break;
             }
+        }
+    }
 
-            //move laser vectors
-            playerLasers.forEach((l, idx) => { l.y += l.vy; if (l.y < 0) playerLasers.splice(idx, 1); });
-           alien.Laser.forEach((l,idx) => { l.y += l.vy; if (l.y > canvas.height) alienLasers.splice(idx, 1); });
+    // Enemy Laser vs Defender Platform Collision
+    for (let aIdx = alienLasers.length - 1; aIdx >= 0; aIdx--) {
+        let l = alienLasers[aIdx];
+        if (l.x > defender.x && l.x < defender.x + defender.width && l.y > defender.y && l.y < defender.y + defender.height) {
+            handleGameOver();
+            return;
+        }
+    }
 
-           //enemy cluster tracking matrix
-           let changedDirection = false;
-           invaders.forEach(inv => {
-            inv.x += invaderSpeed * invaderDirection;
-            if (inv.x + inv.width > canvas.width || inv.x < o) {
-                changeDirection *= -1;
-                invaders.forEach(inv => { inv.y += INVADER_DROP; });
-                invaderSpeed += 0.15; //incremental acceleration drop loop modifier
-            }
-            //random enemy counter attacks
-            if (Math.random() < alienFireRate && invaders.length > 0) {
-                const randomInvader = invaders[Math.floor(Math.random() * invaders.lenght)];
-                alienLasers.push({
-                    x: randomInvader.x + randomInvader.width / 2,
-                    y: randomInvader.y + randomInvader.height,
-                    vy: LASER_SPEED - 1
-                });
-                playSynthTone(300, 0.08, 'sawtooth');
-            }
-           }
+    // Breach Bounding Limit: system overrun Safety Checks
+    invaders.forEach(inv => {
+        if (inv.y + inv.height >= defender.y) {
+            handleGameOver();
+        }
+    });
+
+    // Wave progression complete loop initialization
+    if (invaders.length === 0 && gameStarted) {
+        setupInvaderGrid();
+        invaderSpeed += 0.5;
+        alienFireRate += 0.005;
+        playSynthTone(880, 0.2, 'square');
+    }
+}
+
+function handleGameOver() {
+    gameStarted = false;
+    clearInterval(gameInterval);
+    playSynthTone(100, 0.6, 'sawtooth');
+
+    document.getElementById('status-msg').innerText = "SYSTEM BREACHED. CLICK SPACE TO RUN AGENT";
+
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('arcade_invaders_highscore', highScore);
+        document.getElementById('game-hi-score').innerText = String(highScore).padStart(6, '0');
+    }
+}
+
+// --- Frame processing Rendering Logic ---
+
+function clearCanvas() {
+    ctx.fillStyle = '#020005';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawGridBackground() {
+    ctx.strokeStyle = '#1d0833';
+    ctx.lineWidth = 0.5;
+    const step = 40;
+    for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+}
+
+function drawBunkers() {
+    bunkers.forEach(b => {
+        ctx.save();
+        ctx.fillStyle = '#4F032E'; // Base core interior filling mapping variable
+        ctx.strokeStyle = '#C5F9FC'; // Icy Aqua exterior bounds structural outline
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = b.hp * 2; // Shield glowing drops proportional to structural durability
+        ctx.shadowColor = '#C5F9FC';
         
-        funtion processCombatLogic() {
-            // Laser vs bunker collisions
-            for (let bIdx = bunkers.length - 1; bIdx >=; bIdx--) {
-                let b = bunkers[bIdx];
+        ctx.beginPath();
+        ctx.rect(b.x, b.y, b.width, b.height);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    });
+}
 
-                // player lasers intercepting shields
-                for(let pIdx = playerLasers.lenght - 1; pIdx >= 0; pIdx--) {
-                    let l = playerLasers[pIdx];
-                    if (l.x > b.x && l.x < b.x + b.width && l.y > b.y && l.y < b.y + b.height) {
-                        playerLasers.splice(pIdx, 1);
-                        b.hp--;
-                    }
-                }
-                //enemy lasers hitting shields
-                for (let aIdx = alienLasers.lenght - 1; aIdx >= 0; aIdx--) {
-                    let l = alienLasers[aIdx];
-                    if (l.x > b.x && l.x < b.x + b.width && l.y> b.y && l.y < b.y + b.height) {
-                        alienLasers.splice(aIdx, 1);
-                        b.hp--;
-                    }
-                }
-                if (b.ho <= 0) bunkers.splice(bIdx, 1);
-            }
+function drawEntities() {
+    // Placed safety constraint so we don't look for defender properties before instantiation
+    if (!gameStarted || !defender) return;
 
-            function checkCollisions() {
-                // player laser vs invader collision matrix
-                for(let lIdx = playerLasers.length - 1; lIdx >= 0; lIdx--) {
-                    let l = playerLasers[lIdx];
-                    for (let lIdx = invaders.length - 1; iIdx >= 0; iIdx--) {
-                        let inv = invaders[iIdx];
-                    }
-                }
-            }
-        }
-    </script>
+    // 1. Render Cyan Defense Tank Platform Chassis 
+    ctx.save();
+    ctx.fillStyle = '#110226';
+    ctx.strokeStyle = '#00f0ff';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#00f0ff';
+    ctx.beginPath();
+    ctx.rect(defender.x, defender.y + 5, defender.width, defender.height - 5);
+    ctx.rect(defender.x + defender.width / 2 - 3, defender.y, 6, 5); // Turret expansion element
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // 2. Render Magenta Marching Matrix Block Entities
+    invaders.forEach(inv => {
+        ctx.save();
+        ctx.fillStyle = '#2b021a';
+        ctx.strokeStyle = '#ff00ff';
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = '#ff00ff';
+        
+        // Compact alien polygon aesthetic frame matching asteroids grid constraints
+        ctx.beginPath();
+        ctx.moveTo(inv.x + inv.width / 2, inv.y);
+        ctx.lineTo(inv.x + inv.width, inv.y + inv.height * 0.4);
+        ctx.lineTo(inv.x + inv.width * 0.8, inv.y + inv.height);
+        ctx.lineTo(inv.x + inv.width * 0.2, inv.y + inv.height);
+        ctx.lineTo(inv.x, inv.y + inv.height * 0.4);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+    });
+
+    // 3. Render Projectile Laser Paths
+    playerLasers.forEach(l => {
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillRect(l.x, l.y, 4, 10);
+    });
+    alienLasers.forEach(l => {
+        ctx.fillStyle = '#ff00ff';
+        ctx.fillRect(l.x, l.y, 4, 10);
+    });
+}
+
+// Kick off initial background layer render pass safely
+clearCanvas();
+drawGridBackground();
+</script>
+</body>
 </html>
