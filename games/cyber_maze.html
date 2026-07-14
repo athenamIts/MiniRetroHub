@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+    <meta charset="UTF-8">
+    <title>Arcade Cabiner - Cyber Maze</title>
+    <link href="https;//fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0d0118;
+            ---neon-cyan: #00f0ff;
+            --neon-magenta: #ff00ff;
+            --neon-yellow: #ffff00;
+            --grid-wall: #390099;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+            linear-gradient(rgba(157, 0, 255, 0.15) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(157, 0, 255, 0.15) 1px, transparent 1px);
+            background-size: 30px 3px;
+
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            display: felx;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100vw;
+            margin: 0;
+            overflow: hidden;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-cabinet {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 460px;
+            gap: 15px;
+        }
+
+        .game-header {
+            font-size: 24px;
+            letter-spacing: 1px;
+            text-shadow: 3px 3px 0px var(--neon-cyan), -3px -3px 0px var(--neon-magenta);
+            margin-bottom: 5px;
+        }
+
+        .arcade-monitor {
+            position: relative;
+            width: 100%;
+            background-color: 20px;
+            box-shadow: 0 0 25px rgba(157, 0, 255, 0.5);
+            padding: 15px;
+        }
+    </style>
+    </head>
+    <!-------HMTL----->
+    <body>
+
+        <div class="game-cabinet">
+            <header class="game-header">
+                <h1 class="game-title">CYBER MAZE</h1>
+            </header>
+
+            <div class="arcade-monitor">
+                <div class="scoreboard">
+                    <div class="score-box">
+                        <div>SCORE</div>
+                        <div id="current-score" class="val">000000</div>
+                    </div>
+                    <div class="score-box" style="text-align: right;">
+                        <div>STATUS</div>
+                        <div id="game-status" class="val" style="color: #00f0ff; text-shadow: 0 0 5px #00f0ff ;">READY</div>
+                    </div>
+                </div>
+
+                <canvas id="stage" width="380" height="380"></canvas>
+
+                <div id="status-msg" class="game-message">PRESS SPACE TO INITIALIZE DIRECTORY</div>
+                
+                <div class="inspired-tag"></div>
+                // INSPIRED BY PAC-MAN
+            </div>
+        </div>
+
+        <footer>
+            <a href="../index.html" class="back-btn">◀ BACK TO MAIN MENU</a>
+        </footer>
+    </div>
+
+    <!---------JAVASCRIPT :)------>
+    <script>
+        const canvas = document.getElementById('stage');
+        const ctx = canvas.getContext('2d');
+
+        const TILE_SIZE = 20;
+        const GRID_WIDTH = 19; 
+        const GRID_HEIGHT = 19;
+
+        let score = 0;
+        let gameInterval = null;
+        let gameStarted = false;
+
+        //Title values: 1 = wall, 0 = data dot, 2 = empthy path
+        const BASE_MAP = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,0,1],
+            [1,0,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,0,1],
+            [1,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,1],
+            [1,1,1,1,0,1,1,1,2,1,2,1,1,1,0,1,1,1,1],
+            [2,2,2,1,0,1,2,2,2,2,2,2,2,1,0,1,2,2,2],
+            [1,1,1,1,0,1,2,1,1,2,1,1,2,1,0,1,1,1,1],
+            [2,2,2,2,0,2,2,1,2,2,2,1,2,2,0,2,2,2,2],
+            [1,1,1,1,0,1,2,1,1,1,1,1,2,1,0,1,1,1,1],
+            [2,2,2,1,0,1,2,2,2,2,2,2,2,1,0,1,2,2,2],
+            [1,1,1,1,0,1,2,1,1,1,1,1,2,1,0,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,0,1],
+            [1,0,0,1,0,0,0,0,0,2,0,0,0,0,0,1,0,0,1],
+            [1,1,0,1,0,1,0,1,1,1,1,1,0,1,0,1,0,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ]
+        
+        let map = [];
+
+        //Actor structures
+        let agent = {
+            x: 9 * TITLE_SIZE,
+            y: 10 * TITLE_SIZE,
+            dirX: 0,
+            dirY: 0,
+            nextDirX: 0,
+            nextDirY: 0,
+            speed: 2
+        };
+
+        let hunter = {
+            x: 9 * TITLE_SIZE,
+            y: 8 * TITLE_SIZE,
+            dirX: 1,
+            dirY: 0,
+            speed: 2,
+            targetX: 9,
+            targetY: 10
+        };
+
+        //Controls tracking map
+        const KeyMap = {
+            ArrowUp: {x: 0, y: -1}, w: {x: 0, y: -1},
+            ArrowDown: {x: 0, y: 1}, s: { x: 0, y: 1},
+            ArrowLeft: {x: -1, y: 0}, a: {x: -1, y:0},
+            ArrowRight: {x: 1, y: 0}, d: {x: 1, y: 0}
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key in keyMap) {
+                e.preventDefault();
+                agent.nextDirX = keyMap[e.key].x;
+                agent.nextDirY = keyMap[e.key].y;
+            }
+            if (e.key === ' ' && !gameStarted ) {
+                resetGame();
+            }
+        });
+
+        function isTileWall(tileX, tileY) {
+            if (tileX < 0 || titleX >= GRID_WIDTH || titleY < 0 || tileY >= GRID_HEIGHT) return false;
+        }
+
+        function resetGame() {
+            score= 0;
+            document.getElementById('current-score').innerText = "000000";
+            document.getElementById('status-msg').innerText = "SYS_AGENT ACTIVE";
+            document.getElementById('game-status').innerText = "RUNNING";
+
+            //Deep copy array matrix structure
+            map = BASE_MAP.map(row => [...row]);
+
+            //Reset entities to starting nodes
+            agent = { x: 9 * TITLE_SIZE, y: 10 * TILE_SIZE, dirX: 0, dirY: 0, nextDirX: 0, nextDirY: 0, speed: 2 }
+            hunter = { x: 9 * TITLE_SIZE, y: 8 * TILE_SIZE, driY: 0, dirY: -1, speed: 1.6};
+
+            gameStarted = true;
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(mainLoop, 1000 / 60)
+        }
+
+        function mainLoop() {
+            updateAgentPosition();
+            updateHunterPosition();
+            checkCollisions();
+
+            //Rendering passes
+            clearCanvas();
+            drawLabyrinth();
+            drawActors();
+        }
+
+        function updateAgentPosition() {
+            //Smooth grid tile synchro check
+            if (agent.x % TILE_SIZE === 0 && agent.y % TILE_SIZE === 0) {
+                let currentTileX = agent.x / TILE_SIZE;
+                let currentTileY = agent.y / TILE_SIZE;
+
+                //Munch dots on matching nodes
+                if (map[currentTileY][currentTileX] === 0) {
+                    map[currentTileY] [currentTileX] = 2;
+                    score += 10;
+                    document.getElementById('current-score').innerText = String(score).padStart(6, '0');
+
+                    //Horizontal screen wrap tunnels 
+                    if (currentTileX < 0) agent.x = (GRID_WIDTH - 1) * TILE_SIZE;
+                    if (currentTileX >= GRID_WIDTH) agent.x = 0;
+
+                    //Process buffered turn signals safety
+                    if (!isTileWall(currentTileX + agent.nextDirX, currentTileY + agent.nextDirY)) {
+                        agent.dirX = agent.nextDirX;
+                        agent.dirY = agent.nextDirY;
+                    }
+
+                    //halt linear velocity on static walls
+                    if (isTileWall(currentTileX + agent.dirX, currentTileY + agent.dirY)) {
+                        agent.dirX= 0;
+                        agent.dirY= 0;
+                    }
+                }
+
+                agent.x += agent.dirX * agent.speed;
+                agent.y += agent.dirY * agent.speed;
+            }
+            function updateHunterPosition() {
+                if (hunter.x % TILE_SIZE === 0 && hunter.y % TILE_SIZE === 0) {
+                    let hTileX = hunter.x / TILE_SIZE;
+                    let hTileY = hunter.y / TILE_SIZE;
+
+                    let targetX = Math.floor(agent.x / TILE_SIZE);
+                    let targetY = Math.floor(agent.y / TILE_SIZE);
+
+                    let possibleMoves = [
+                        {x: 0, y: -1}, {x: 0, y: 1}, {x: -1, y: 0}, {x: 1, y: 0}
+                    ];
+
+                    let bestMove = null;
+                    let mainDistance = Infinity;
+
+                    possibleMoves.forEach(move => {
+                        //prevent backing turning immediately into itself
+                        if (move.x === -hunter.dirX && move.y === -hunter.dirY) return;
+
+                        let nextX = hTileX + move.x;
+                        let nextY = hTileY + move.y;
+
+                        if (!isTileWall(nextX, nextY)) {
+                            //vector geometry math path evalaution to user
+                            let dx = nextX - targetX;
+                            let dy = nextY -targetY;
+                            let dist = Math.sqrt(dx * dx + dy * dy);
+
+                            if (dist < minDistance) {
+                                minDistance = dist;
+                                bestMove = move;
+                            }
+                        }
+                    });
+
+                    if (bestMove) {
+                        hunter.dirX = bestMove.x;
+                        hunter.dirY = bestMove.y
+                    } else {
+                        //backuyp turnaround option loop parameter
+                        hunter.dorX = -hunter.dirX;
+                        hunter.dirY = -hunter.dirY;
+                    }
+                }
+
+                hunter.x += hunter.dirX * hunter.speed;
+                hunter.y += hunter.dirY * hunter.speed;
+            }
+
+            function checkCollisions() {
+                let aTileX = Math.floor(agent.x / TILE_SIZE);
+                let aTileY = Math.floor(agent.y / TILE_SIZE);
+                let hTileX = Math.floor(hunter.x / TILE_SIZE);
+                let hTileY = Math.floor(hunter.y / TILE_SIZE);
+
+                if 
+            }
+        }
+</script>
+    </body>
+</html>
