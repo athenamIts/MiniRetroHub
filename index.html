@@ -10,7 +10,7 @@
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-<div class="arcade-cabinet">
+        <div class="arcade-cabinet">
             <header class="arcade-header">
                 <p class="author-tag">BY MOONY</p>
                 <div class="subtitle-tag">(@Moony.notes | M Holguin)</div>
@@ -48,8 +48,12 @@
                         <a href="games/space_invaders.html" class="menu-item" data-key="arcade_invaders_highscore">
                             <span class="pinter">▶ </span> SPACE INVADERS
                         </a>
-                        <a href="games/pacman.html" class="menu-item" data-key="arcade_pacman_highscore">
-                            <span class="pinter">▶ </span> CYBER MAZE
+                        <a href="games/cyber_maze.html" class="menu-item" data-key="arcade_pacman_highscore">
+                            <span class="pinter">▶ </span> CYBER MAZE (Pacman inspired)
+                        </a>
+                        <!-- new 2-player addition! -->
+                        <a href="games/pong.html" class="menu-item" data-key="arcade_pong_highscore">
+                            <span class="pinter">▶ </span> NEON PONG (2P)
                         </a>
                     </nav>
                 </div>
@@ -89,7 +93,7 @@
                 } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
                     e.preventDefault();
                     menuItems[currentIndex].classList.remove('active');
-                    currentIndex = (currentIndex - 1 + menuItems.length) % menuItems.length; // Fixed typo: 'lengt' -> 'length'
+                    currentIndex = (currentIndex - 1 + menuItems.length) % menuItems.length;
                     menuItems[currentIndex].classList.add('active');
                     updateMenuHighScore();
                 } else if (e.key === 'Enter') {
