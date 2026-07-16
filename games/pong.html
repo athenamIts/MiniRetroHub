@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arcade Cabinet - Neon Pong</title>
-    <link href="htttps://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-dark: #0d0118;
@@ -143,76 +144,82 @@
     <body>
 
         <!-------------HTML------------>
-        <div class="game-cabinet" id="cabinet">
-            <header class="game-header">
-                <h1 class="game-title">NEON PONG</h1>
-            </header>
+      <div class="game-cabinet" id="cabinet">
+        <header class="game-header">
+            <h1 class="game-title">NEON PONG</h1>
+        </header>
 
-            <div class="arcade-monitor">
-                <div class="scoreboard">
-                    <div class="score-box left">
-                        <div>P1 (CYAN)</div>
-                        <div id="p1-score" class="val p1">00</div>
-                    </div>
-                    <div class="score-box right">
-                        <div>P2 (PINK)</div>
-                        <div id="p2-score" class="val p2">00</div>
-                    </div>
+        <div class="arcade-monitor">
+            <div class="scoreboard">
+                <div class="score-box left">
+                    <div>P1 (CYAN)</div>
+                    <div id="p1-score" class="val p1">00</div>
                 </div>
-
-                <canvas id="stage" width="380" height="240"></canvas>
-
-                <div id="status-msg" class="game-message">PRESS SPACE TO SPIN MOTOR</div>
-
-                <div class="controls-hint">
-                    <span>P1: W/S KEYS</span>
-                    <span>P2: UP/DOWN ARROWS</span>
+                <div class="score-box right">
+                    <div>P2 (PINK)</div>
+                    <div id="p2-score" class="val p2">00</div>
                 </div>
             </div>
 
-            <footer>
-                <a href="../indext.html" class="back-btn">◀ BACK TO MAIN MENU</a>
-            </footer>
+            <canvas id="stage" width="380" height="240"></canvas>
+
+            <div id="status-msg" class="game-message">PRESS SPACE TO SPIN MOTOR</div>
+
+            <div class="controls-hint">
+                <span>P1: W/S KEYS</span>
+                <span>P2: UP/DOWN ARROWS</span>
+            </div>
         </div>
 
-        <!--------javascript game engine-->
-        <script>
-            const canvas = document.getElementById('stage');
-            const ctx = canvas.getContext('2d');
-            const cabinet = document.getElementById('cabinet');
+        <footer>
+            <a href="../index.html" class="back-btn">◀ BACK TO MAIN MENU</a>
+        </footer>
+    </div>
 
-            let gameInterval = null;
-            let gameStarted = false;
+    <!--------- javascript game engine --------->
+    <script>
+        const canvas = document.getElementById('stage');
+        const ctx = canvas.getContext('2d');
+        const cabinet = document.getElementById('cabinet');
 
-            //score metrics
-            let p1Score= 0;
-            let p2Score = 0;
-            const WINNING_SCORE = 10;
+        let animationFrameId = null;
+        let gameStarted = false;
 
-            //paddle sizing layout parameters
-            const PADDLE_WIDTH = 8;
-            const PADDLE_HEIGHT = 50;
-            const PADDLE_SPEED = 4.5;
+        // score metrics
+        let p1Score = 0;
+        let p2Score = 0;
+        const WINNING_SCORE = 10;
 
-            //game entity structures
-            let p1 = {
-                x: 10,
-                y: (canvas.height / 2) - (PADDLE_HEIGHT / 2),
-                score: 0
-            };
+        // paddle sizing layout parameters
+        const PADDLE_WIDTH = 8;
+        const PADDLE_HEIGHT = 50;
+        const PADDLE_SPEED = 4.5;
 
-            let ball = {
-                x: canvas.width / 2,
-                y: canvas.height / 2,
-                radius: 5,
-                vx: 0,
-                vy: 0,
-                baseSpeed: 3,
-                currentSpeed: 2
-            };
+        // game entity structures
+        let p1 = {
+            x: 10,
+            y: (canvas.height / 2) - (PADDLE_HEIGHT / 2),
+            score: 0
+        };
 
-            //key state tracker 
-            const keys = {
+        let p2 = {
+            x: canvas.width - 10 - PADDLE_WIDTH,
+            y: (canvas.height / 2) - (PADDLE_HEIGHT / 2),
+            score: 0
+        };
+
+        let ball = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: 5,
+            vx: 0,
+            vy: 0,
+            baseSpeed: 3,
+            currentSpeed: 3
+        };
+
+        // key state tracker
+        const keys = {
             w: false,
             s: false,
             ArrowUp: false,
@@ -220,15 +227,27 @@
         };
 
         window.addEventListener('keydown', (e) => {
-            if (e.key in keys) {
+            const key = e.key.toLowerCase();
+            const matchedKey = (e.key === 'ArrowUp' || e.key === 'ArrowDown') ? e.key : key;
+
+            if (matchedKey in keys) {
                 e.preventDefault();
-                keys[e.key] = true;
+                keys[matchedKey] = true;
             }
             if (e.key === ' ' && !gameStarted) {
                 resetGame();
             }
         });
-        
+
+        window.addEventListener('keyup', (e) => {
+            const key = e.key.toLowerCase();
+            const matchedKey = (e.key === 'ArrowUp' || e.key === 'ArrowDown') ? e.key : key;
+
+            if (matchedKey in keys) {
+                keys[matchedKey] = false;
+            }
+        });
+
         function launchBall(direction) {
             ball.x = canvas.width / 2;
             ball.y = canvas.height / 2;
@@ -247,7 +266,7 @@
                 cabinet.style.transform = 'translate(0px, 0px)';
             }, 100);
         }
-       
+
         function resetGame() {
             p1Score = 0;
             p2Score = 0;
@@ -260,16 +279,185 @@
 
             launchBall(Math.random() > 0.5 ? 1 : -1);
 
-            gameStarted = true;
-            if (gameInterval) clearInterval(gameInterval);
-            gameInterval = setInterval(mainLoop, 1000 / 60);
+            if (!gameStarted) {
+                gameStarted = true;
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                gameLoop();
+            }
         }
 
-function updateScores() {
+        function updateScores() {
             document.getElementById('p1-score').innerText = String(p1Score).padStart(2, '0');
-
+            document.getElementById('p2-score').innerText = String(p2Score).padStart(2, '0');
         }
 
-        </script>
-    </body>
+        function gameLoop() {
+            if (!gameStarted) return;
+
+            updatePositions();
+            checkCollisions();
+
+            clearCanvas();
+            drawField();
+            drawActors();
+
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function updatePositions() {
+            // player 1 vertical movement vectors
+            if (keys.w && p1.y > 4) {
+                p1.y -= PADDLE_SPEED;
+            }
+            if (keys.s && p1.y < canvas.height - PADDLE_HEIGHT - 4) {
+                p1.y += PADDLE_SPEED;
+            }
+
+            // player 2 vertical movement vectors
+            if (keys.ArrowUp && p2.y > 4) {
+                p2.y -= PADDLE_SPEED;
+            }
+            if (keys.ArrowDown && p2.y < canvas.height - PADDLE_HEIGHT - 4) {
+                p2.y += PADDLE_SPEED;
+            }
+
+            // physics position integration steps
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+        }
+
+        function checkCollisions() {
+            // ceiling and floor bounce loops
+            if (ball.y - ball.radius < 0) {
+                ball.y = ball.radius;
+                ball.vy = -ball.vy;
+            } else if (ball.y + ball.radius > canvas.height) {
+                ball.y = canvas.height - ball.radius;
+                ball.vy = -ball.vy;
+            }
+
+            // check p1 left boundary collision mechanics
+            if (ball.vx < 0) {
+                if (ball.x - ball.radius <= p1.x + PADDLE_WIDTH && ball.x - ball.radius >= p1.x) {
+                    if (ball.y >= p1.y && ball.y <= p1.y + PADDLE_HEIGHT) {
+                        handlePaddleBounce(p1);
+                    }
+                }
+            }
+
+            // check p2 right boundary collision mechanics
+            if (ball.vx > 0) {
+                if (ball.x + ball.radius >= p2.x && ball.x + ball.radius <= p2.x + PADDLE_WIDTH) {
+                    if (ball.y >= p2.y && ball.y <= p2.y + PADDLE_HEIGHT) {
+                        handlePaddleBounce(p2);
+                    }
+                }
+            }
+
+            // point scoring detection check
+            if (ball.x < 0) {
+                p2Score++;
+                triggerScreenShake();
+                updateScores();
+                checkMatchPoint(1); // p2 scored, next launch goes to p1
+            } else if (ball.x > canvas.width) {
+                p1Score++;
+                triggerScreenShake();
+                updateScores();
+                checkMatchPoint(-1); // p1 scored, next launch goes to p2
+            }
+        }
+
+        function handlePaddleBounce(paddle) {
+            // increase speed step mechanics for classic dynamic escalation
+            ball.currentSpeed += 0.4;
+
+            // angle normalization depending on hit positioning coordinates
+            let relativeIntersectY = (paddle.y + (PADDLE_HEIGHT / 2)) - ball.y;
+            let normalizedIntersectY = relativeIntersectY / (PADDLE_HEIGHT / 2);
+            let bounceAngle = normalizedIntersectY * (Math.PI / 3); // 60 degrees max angle boundary
+
+            let direction = ball.vx > 0 ? -1 : 1;
+            ball.vx = direction * ball.currentSpeed * Math.cos(bounceAngle);
+            ball.vy = ball.currentSpeed * -Math.sin(bounceAngle);
+        }
+
+        function checkMatchPoint(nextLaunchDir) {
+            if (p1Score >= WINNING_SCORE) {
+                endGame("P1 (CYAN) DOMINATES THE MATRIX");
+                saveHighScore(p1Score);
+            } else if (p2Score >= WINNING_SCORE) {
+                endGame("P2 (PINK) DOMINATES THE MATRIX");
+                saveHighScore(p2Score);
+            } else {
+                launchBall(nextLaunchDir);
+            }
+        }
+
+        function saveHighScore(winningScore) {
+            const currentHigh = localStorage.getItem('arcade_pong_highscore') || 0;
+            if (winningScore > currentHigh) {
+                localStorage.setItem('arcade_pong_highscore', winningScore);
+            }
+        }
+
+        function endGame(winnerMsg) {
+            gameStarted = false;
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            document.getElementById('status-msg').innerText = winnerMsg + ". SPACE TO RE-RUN.";
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#020005';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawField() {
+            // render dotted middle divider line
+            ctx.strokeStyle = '#160430';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 10]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]); // reset line dash state
+        }
+
+        function drawActors() {
+            // draw player 1 paddle (neon cyan)
+            ctx.save();
+            ctx.fillStyle = '#00f0ff';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#00f0ff';
+            ctx.fillRect(p1.x, p1.y, PADDLE_WIDTH, PADDLE_HEIGHT);
+            ctx.restore();
+
+            // draw player 2 paddle (neon magenta)
+            ctx.save();
+            ctx.fillStyle = '#ff00ff';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#ff00ff';
+            ctx.fillRect(p2.x, p2.y, PADDLE_WIDTH, PADDLE_HEIGHT);
+            ctx.restore();
+
+            // draw projectile ball (neon yellow)
+            if (gameStarted) {
+                ctx.save();
+                ctx.fillStyle = '#ffff00';
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#ffff00';
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // render static pass layer on page load execution
+        clearCanvas();
+        drawField();
+        drawActors(); // draw paddles initially so the arena looks loaded!
+    </script>
+</body>
 </html>
